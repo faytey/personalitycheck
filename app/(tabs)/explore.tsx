@@ -1,112 +1,223 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet, View } from "react-native";
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import ParallaxScrollView from "@/components/parallax-scroll-view";
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import {
+  PERSONALITY_TYPES,
+  getAllPersonalities,
+} from "@/constants/personalities";
 
-export default function TabTwoScreen() {
+export default function ExploreScreen() {
+  const personalities = getAllPersonalities();
+
   return (
     <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
+      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
       headerImage={
         <IconSymbol
           size={310}
           color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
+          name="checkmark.circle.fill"
           style={styles.headerImage}
         />
-      }>
+      }
+    >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
+        <ThemedText type="title">All 16 Personality Types</ThemedText>
       </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
+      <ThemedText style={styles.description}>
+        Explore all MBTI personality types and their characteristics. Each type
+        has unique strengths, challenges, and career paths.
+      </ThemedText>
+
+      <View style={styles.grid}>
+        {personalities.map((personality) => (
+          <PersonalityTypeCard
+            key={personality.type}
+            personality={personality}
+          />
+        ))}
+      </View>
+
+      <ThemedView style={styles.infoSection}>
+        <ThemedText type="subtitle" style={styles.infoTitle}>
+          Understanding the Dimensions
         </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
+
+        <DimensionInfo
+          letter="E / I"
+          title="Extraversion vs Introversion"
+          description="Where you direct your energy - outward (E) or inward (I)"
         />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
+        <DimensionInfo
+          letter="S / N"
+          title="Sensing vs Intuition"
+          description="How you gather information - concrete facts (S) or patterns and possibilities (N)"
+        />
+        <DimensionInfo
+          letter="T / F"
+          title="Thinking vs Feeling"
+          description="How you make decisions - logic and analysis (T) or values and empathy (F)"
+        />
+        <DimensionInfo
+          letter="J / P"
+          title="Judging vs Perceiving"
+          description="How you approach life - structured and planned (J) or flexible and spontaneous (P)"
+        />
+      </ThemedView>
     </ParallaxScrollView>
   );
 }
 
+interface PersonalityTypeCardProps {
+  personality: (typeof PERSONALITY_TYPES)[keyof typeof PERSONALITY_TYPES];
+}
+
+function PersonalityTypeCard({ personality }: PersonalityTypeCardProps) {
+  return (
+    <ThemedView
+      style={[
+        styles.card,
+        {
+          backgroundColor: personality.color,
+        },
+      ]}
+    >
+      <ThemedText
+        style={[
+          styles.cardType,
+          {
+            color: "#fff",
+          },
+        ]}
+      >
+        {personality.type}
+      </ThemedText>
+      <ThemedText
+        style={[
+          styles.cardTitle,
+          {
+            color: "#fff",
+          },
+        ]}
+      >
+        {personality.title}
+      </ThemedText>
+      <ThemedText
+        style={[
+          styles.cardSubtitle,
+          {
+            color: "rgba(255, 255, 255, 0.8)",
+          },
+        ]}
+      >
+        {personality.nickname}
+      </ThemedText>
+    </ThemedView>
+  );
+}
+
+interface DimensionInfoProps {
+  letter: string;
+  title: string;
+  description: string;
+}
+
+function DimensionInfo({ letter, title, description }: DimensionInfoProps) {
+  return (
+    <View style={styles.dimensionInfo}>
+      <View style={styles.dimensionLetter}>
+        <ThemedText style={styles.dimensionLetterText}>{letter}</ThemedText>
+      </View>
+      <View style={styles.dimensionContent}>
+        <ThemedText type="defaultSemiBold">{title}</ThemedText>
+        <ThemedText style={styles.dimensionDescription}>
+          {description}
+        </ThemedText>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
   titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+    marginBottom: 12,
+  },
+  description: {
+    marginBottom: 20,
+    lineHeight: 22,
+  },
+  headerImage: {
+    height: 310,
+    width: 310,
+    bottom: 0,
+    left: 0,
+    position: "absolute",
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+    marginBottom: 24,
+  },
+  card: {
+    width: "48%",
+    padding: 12,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 120,
+  },
+  cardType: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 4,
+  },
+  cardTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 4,
+    textAlign: "center",
+  },
+  cardSubtitle: {
+    fontSize: 12,
+    fontStyle: "italic",
+    textAlign: "center",
+  },
+  infoSection: {
+    marginVertical: 24,
+    paddingHorizontal: 0,
+  },
+  infoTitle: {
+    marginBottom: 16,
+  },
+  dimensionInfo: {
+    flexDirection: "row",
+    marginBottom: 16,
+    gap: 12,
+    alignItems: "flex-start",
+  },
+  dimensionLetter: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "#f0f0f0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dimensionLetterText: {
+    fontWeight: "bold",
+    fontSize: 14,
+  },
+  dimensionContent: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  dimensionDescription: {
+    fontSize: 14,
+    marginTop: 4,
+    lineHeight: 20,
   },
 });
